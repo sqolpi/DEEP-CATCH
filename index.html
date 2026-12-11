@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DEEP CATCH — 深海標本図鑑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04080f; --panel:#0a1520; --panel2:#0d1b28; --line:#17303f;
+  --ink:#dff1ff; --dim:#6f8ea3; --accent:#5ee7ff; --gold:#ffd166;
+  --red:#ff6b6b; --violet:#b28dff;
+  --font:'Zen Kaku Gothic New',system-ui,-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:radial-gradient(120% 90% at 50% -10%,#0b2233 0%,#04080f 55%,#010306 100%);
+  color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;
+  min-height:100vh;display:flex;justify-content:center;padding:18px 14px 48px;
+}
+#app{width:100%;max-width:640px}
+h1,h2,h3,p{margin:0}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none}
+button:disabled{cursor:default}
+
+/* ---------- home ---------- */
+.topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.logo{font-family:var(--mono);font-size:11px;letter-spacing:.26em;color:var(--accent);line-height:1}
+.logo b{display:block;font-family:var(--font);font-weight:900;font-size:26px;letter-spacing:.05em;color:var(--ink);margin-top:6px;line-height:1}
+.wallet{font-family:var(--mono);font-size:14px;color:var(--gold);border:1px solid #33401f;background:#131a0c;padding:7px 13px;border-radius:999px;white-space:nowrap}
+
+.sect{font-size:12px;letter-spacing:.14em;color:var(--dim);font-family:var(--mono);margin:22px 0 10px}
+.zone{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px;
+  border:1px solid var(--line);border-radius:14px;
+  background:linear-gradient(180deg,#0a1825,#071018);
+  transition:border-color .18s,transform .18s;
+}
+.zone:not(.locked):hover{border-color:#2a5c74}
+.zone.locked{opacity:.42}
+.zone .zbody{flex:1;min-width:0}
+.zname{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.zmeta{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:3px}
+.pips{display:flex;gap:3px;margin-top:7px}
+.pip{width:7px;height:7px;border-radius:50%;background:#1b3345}
+.pip.on{background:var(--accent);box-shadow:0 0 6px rgba(94,231,255,.7)}
+.go{
+  font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.06em;
+  padding:9px 14px;border-radius:10px;background:var(--accent);color:#03141c;white-space:nowrap;
+}
+.go:disabled{background:#16303c;color:#5c7d8d}
+.go.small{padding:7px 11px;font-size:11px}
+
+.shoprow{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:7px;
+  border:1px solid #132836;border-radius:12px;background:#08131c;
+}
+.shoprow .sname{font-size:14px;font-weight:700}
+.shoprow .sdesc{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:2px}
+.shoprow .sbody{flex:1;min-width:0}
+.lv{font-family:var(--mono);font-size:10px;color:var(--dim);border:1px solid #1d3a4a;border-radius:5px;padding:2px 6px}
+
+.btn{
+  border:1px solid #235066;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:700;
+  background:#0c1c27;transition:background .15s,border-color .15s;
+}
+.btn:hover{background:#12293a;border-color:#2f6c88}
+.btn.ghost{background:transparent;color:var(--dim)}
+.btn.gold{border-color:#6b5a24;background:#1c1808;color:var(--gold)}
+.homefoot{display:flex;gap:8px;margin-top:22px}
+.homefoot .btn{flex:1}
+.progressline{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:10px;text-align:center;letter-spacing:.05em}
+
+/* ---------- dive ---------- */
+#scr-dive{display:none}
+.divehead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.zlabel{font-size:16px;font-weight:900;letter-spacing:.06em}
+.zsub{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:2px}
+.surf{font-family:var(--mono);font-size:12px;font-weight:600;padding:9px 14px;border-radius:10px;background:#123b2c;border:1px solid #2a6b52;color:#8affc8}
+.surf:hover{background:#174a37}
+.surf span{font-size:9px;color:#4f8f76;margin-left:4px}
+
+.meters{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-family:var(--mono);font-size:11px}
+.meter{position:relative;flex:1;height:22px;border-radius:7px;background:#08161f;border:1px solid #16303f;overflow:hidden}
+.meter i{position:absolute;inset:0;width:100%;transform-origin:left;background:linear-gradient(90deg,#2fd1ff,#7cf0ff);transition:transform .18s}
+.meter o2{display:none}
+.meter.o2m i{background:linear-gradient(90deg,#1f9fd0,#5ee7ff)}
+.meter.o2m.low i{background:linear-gradient(90deg,#c2410c,#ff8a5c)}
+.meter b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:600;color:#04141c;letter-spacing:.1em;font-size:10px;text-shadow:0 0 6px rgba(255,255,255,.35)}
+.hull{color:#ff7b8a;letter-spacing:2px;font-size:12px}
+.cargo{color:var(--gold)}
+.cargo.full{color:var(--red)}
+
+.stage{width:100%;max-width:min(520px,58vh);margin:0 auto}
+canvas{
+  width:100%;height:auto;display:block;border-radius:16px;border:1px solid #16303f;
+  background:#02060b;touch-action:none;
+}
+.log{
+  height:34px;display:flex;align-items:center;justify-content:center;
+  font-size:13px;color:var(--dim);margin-top:8px;text-align:center;
+  transition:color .2s;
+}
+.log.good{color:#7cf0ff}
+.log.bad{color:var(--red)}
+.log.gold{color:var(--gold)}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:5px}
+.pad button{
+  border:1px solid #1d3a4a;background:#0a1a24;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:16px;color:#9fc4d6;
+  user-select:none;-webkit-user-select:none;touch-action:none;
+}
+.pad button:active{background:#16303f}
+.pad .blank{border:none;background:none}
+.pad .up{grid-area:1/2}.pad .lf{grid-area:2/1}.pad .dn{grid-area:3/2}.pad .rt{grid-area:2/3}
+.sidebtns{display:flex;flex-direction:column;gap:7px;flex:1;max-width:190px}
+.sidebtns button{
+  border:1px solid #1d3a4a;background:#0a1a24;border-radius:10px;padding:11px;
+  font-size:12px;font-weight:700;color:#9fc4d6;text-align:left;padding-left:14px;
+}
+.sidebtns button:hover{background:#12293a}
+.sidebtns .hint{font-family:var(--mono);font-size:10px;color:#4a6c80;text-align:center;line-height:1.6}
+
+/* ---------- result ---------- */
+#scr-result{display:none}
+.rtitle{font-size:24px;font-weight:900;letter-spacing:.02em}
+.rsub{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:5px;margin-bottom:16px}
+.rrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #102431}
+.rname{flex:1;font-size:14px;font-weight:700}
+.rrar{font-family:var(--mono);font-size:9px;letter-spacing:.1em;padding:2px 6px;border-radius:4px;border:1px solid currentColor}
+.rval{font-family:var(--mono);font-size:13px;color:var(--gold);min-width:64px;text-align:right}
+.newbadge{font-family:var(--mono);font-size:9px;background:var(--accent);color:#03141c;padding:2px 5px;border-radius:4px;font-weight:700}
+.rtotal{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;font-family:var(--mono)}
+.rtotal b{font-size:22px;color:var(--gold)}
+.rempty{color:var(--dim);font-size:14px;padding:18px 0;text-align:center}
+
+/* ---------- dex ---------- */
+#dexModal{
+  position:fixed;inset:0;background:rgba(2,6,12,.9);backdrop-filter:blur(6px);
+  display:none;overflow-y:auto;padding:22px 14px 60px;z-index:50;
+}
+#dexModal.on{display:block}
+.dexwrap{max-width:640px;margin:0 auto}
+.dexhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.dexhead h2{font-size:19px;font-weight:900}
+.dexzone{font-size:12px;letter-spacing:.1em;color:var(--dim);font-family:var(--mono);margin:18px 0 8px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.dcard{border:1px solid #132836;border-radius:12px;padding:10px;background:#071119;min-height:96px}
+.dcard .dn{font-size:13px;font-weight:700;line-height:1.3}
+.dcard .dd{font-size:10.5px;color:var(--dim);line-height:1.5;margin-top:5px}
+.dcard .dc{font-family:var(--mono);font-size:10px;color:#4f7186;margin-top:6px}
+.dcard.unk{opacity:.5}
+.dcard.unk .dn{color:#33586b;letter-spacing:.1em}
+
+@media(max-width:480px){
+  .logo b{font-size:22px}
+  .controls{flex-direction:column-reverse;align-items:stretch}
+  .pad{margin:0 auto}
+  .sidebtns{max-width:none;flex-direction:row}
+  .sidebtns button{flex:1}
+  .sidebtns .hint{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <section id="scr-home">
+    <div class="topbar">
+      <div class="logo">DEEP&nbsp;CATCH<b>深海標本図鑑</b></div>
+      <div class="wallet" id="wallet">¥ 0</div>
+    </div>
+    <p style="font-size:12.5px;color:var(--dim);line-height:1.7">
+      潜水艇で闇に潜り、標本を集めて母船へ持ち帰る。深く潜るほど珍しい種が眠るが、失うものも大きい。
+    </p>
+    <div class="sect">DIVE POINT</div>
+    <div id="homeZones"></div>
+    <div class="sect">EQUIPMENT</div>
+    <div id="homeShop"></div>
+    <div class="homefoot">
+      <button class="btn ghost" data-act="dex">図鑑 <span id="dexProg">0/24</span></button>
+      <button class="btn ghost" data-act="reset">記録を消す</button>
+    </div>
+    <div class="progressline" id="homeLine"></div>
+  </section>
+
+  <!-- DIVE -->
+  <section id="scr-dive">
+    <div class="divehead">
+      <div>
+        <div class="zlabel" id="dZone">陽光層</div>
+        <div class="zsub" id="dDepth">0 – 200 m</div>
+      </div>
+      <button class="surf" data-act="surface">浮上<span>SPACE</span></button>
+    </div>
+    <div class="meters">
+      <div class="meter o2m" id="o2meter"><i id="o2fill"></i><b id="o2txt">40</b></div>
+      <div class="hull" id="hullTxt">◆◆◆</div>
+      <div class="cargo" id="cargoTxt">0/4</div>
+    </div>
+    <div class="stage"><canvas id="cv" width="520" height="520"></canvas></div>
+    <div class="log" id="diveMsg">—</div>
+    <div class="controls">
+      <div class="pad">
+        <button class="up" data-act="mv" data-v="0,-1">▲</button>
+        <button class="lf" data-act="mv" data-v="-1,0">◀</button>
+        <button class="dn" data-act="mv" data-v="0,1">▼</button>
+        <button class="rt" data-act="mv" data-v="1,0">▶</button>
+      </div>
+      <div class="sidebtns">
+        <button data-act="sonar">ソナー −4 O₂</button>
+        <div class="hint">WASD / 矢印キー<br>タップでも移動</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="scr-result">
+    <div class="rtitle" id="resultTitle">帰還</div>
+    <div class="rsub" id="resultSub"></div>
+    <div id="resultBody"></div>
+    <div class="rtotal"><span>売却益</span><b id="resultTotal">¥0</b></div>
+    <button class="btn" style="width:100%;margin-top:14px" data-act="home">母船へ戻る</button>
+  </section>
+
+</div>
+
+<div id="dexModal">
+  <div class="dexwrap">
+    <div class="dexhead">
+      <h2>標本図鑑 <span id="dexProg2" style="font-family:var(--mono);font-size:13px;color:var(--dim)">0/24</span></h2>
+      <button class="btn ghost" data-act="dexclose">閉じる</button>
+    </div>
+    <div id="dexGrid"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+window.__errs = [];
+window.onerror = function(m,s,l){ window.__errs.push(m+' @'+l); };
+
+/* =========================================================
+   0. DATA
+   ========================================================= */
+var RAR = {
+  C:{label:'COMMON',  color:'#9fb3c8', base:0.86},
+  U:{label:'UNCOMMON',color:'#5ee7ff', base:0.70},
+  R:{label:'RARE',    color:'#b28dff', base:0.46},
+  L:{label:'LEGEND',  color:'#ffd166', base:0.24}
+};
+
+var SPECIES = [
+  /* --- zone 0 : 陽光層 --- */
+  {id:'mizukurage', n:'ミズクラゲ', z:0, r:'C', v:14, shape:'jelly',  c1:'#9fe8ff', c2:'#e4fbff', d:'透きとおった傘で潮に揺れる。毒は弱いが、数で海を埋める。'},
+  {id:'kumanomi',   n:'カクレクマノミ', z:0, r:'C', v:22, shape:'fish', c1:'#ff9d5c', c2:'#fff0d0', d:'イソギンチャクの裾に住み、外敵を寄せつけない。'},
+  {id:'aoriika',    n:'アオリイカ',   z:0, r:'U', v:44, shape:'squid', c1:'#d8f3e6', c2:'#ffd9a0', d:'胴の縁が波打つ、沿岸の狩人。冬の産卵で群れる。'},
+  {id:'tatsuno',    n:'タツノオトシゴ', z:0, r:'R', v:108, shape:'fish', c1:'#ffd166', c2:'#ffe9b0', d:'尾で海草に巻きつき、流れに身を任せる。動くのは餌のときだけ。'},
+  {id:'umigame',    n:'ウミガメの子', z:0, r:'R', v:132, shape:'turtle', c1:'#7fd6a0', c2:'#d6ffe8', d:'産まれた浜を目指して、何千キロも泳ぐ。'},
+  {id:'onitomaki',  n:'オニイトマキエイ', z:0, r:'L', v:360, shape:'big', c1:'#5b83b8', c2:'#b9d8f5', d:'翼を広げると三メートル。温和な巨人。'},
+
+  /* --- zone 1 : 薄明層 --- */
+  {id:'kinmedai',   n:'ヒカリキンメダイ', z:1, r:'C', v:30, shape:'fish', c1:'#c58cff', c2:'#ffe0ff', d:'眼の下の光器で、仲間と合図を交わす。'},
+  {id:'yumenamako', n:'ユメナマコ', z:1, r:'C', v:36, shape:'worm', c1:'#b58a7a', c2:'#f0d6c8', d:'深海の泥をゆっくりと漉す、夢心地の体。'},
+  {id:'oumugai',    n:'オウムガイ', z:1, r:'U', v:78, shape:'squid', c1:'#ffe0c2', c2:'#fff4e2', d:'五億年、姿を変えずに生き延びた生きた化石。'},
+  {id:'oomendako',  n:'オオメンダコ', z:1, r:'U', v:94, shape:'squid', c1:'#ff9ec4', c2:'#ffd6e6', d:'大きな眼と小さな鰭。海底を歩くように泳ぐ。'},
+  {id:'mitsukuri',  n:'ミツクリザメ', z:1, r:'R', v:196, shape:'shark', c1:'#8fa8c8', c2:'#dbe8f7', d:'顎を前方へ射出して獲物を捕らえる。'},
+  {id:'daiouika',   n:'ダイオウイカ', z:1, r:'L', v:540, shape:'big', c1:'#ff7a8a', c2:'#ffd0d8', d:'全長十メートルを超える、深海の支配者。'},
+
+  /* --- zone 2 : 深海層 --- */
+  {id:'shrimp',     n:'ディープ・シュリンプ', z:2, r:'C', v:52, shape:'fish', c1:'#ffd0a0', c2:'#fff0d8', d:'脚が骨のように透けた、腐肉食の掃除屋。'},
+  {id:'jumonji',    n:'ジュウモンジダコ', z:2, r:'U', v:118, shape:'squid', c1:'#c9a0ff', c2:'#ecdcff', d:'腕を広げ、十字の形で海底に伏せる。'},
+  {id:'bigfin',     n:'ビッグフィン・スクイッド', z:2, r:'U', v:158, shape:'squid', c1:'#ffb0d8', c2:'#ffe0f0', d:'肘のように折れた長い腕を、渦を巻いて伸ばす。'},
+  {id:'ghostfish',  n:'ゴーストフィッシュ', z:2, r:'R', v:248, shape:'fish', c1:'#e8f6ff', c2:'#ffffff', d:'色素を捨て、闇に溶けることを選んだ魚。'},
+  {id:'gusoku',     n:'ダイオウグソクムシ', z:2, r:'R', v:272, shape:'crab', c1:'#b0a58c', c2:'#e0d8c4', d:'一・五億年、深海の底でほぼ姿を変えていない。'},
+  {id:'dragon',     n:'アビサル・ドラゴン', z:2, r:'L', v:720, shape:'big', c1:'#6cf0d0', c2:'#d8fff6', d:'発光器を列ねた体で、無光の海を滑空する。'},
+
+  /* --- zone 3 : 超深海層 --- */
+  {id:'amphipod',   n:'ハダル・アンフィポッド', z:3, r:'C', v:96, shape:'crab', c1:'#ffe0b0', c2:'#fff8e8', d:'水深一万メートルの水圧に耐える、白い甲殻類。'},
+  {id:'medusa',     n:'アビサル・メデューサ', z:3, r:'U', v:310, shape:'jelly', c1:'#9ff0ff', c2:'#e0feff', d:'触手を光らせ、闇の中で輪を描いて漂う。'},
+  {id:'snailfish',  n:'マリアナ・スネイルフィッシュ', z:3, r:'U', v:280, shape:'fish', c1:'#ffe6f0', c2:'#ffffff', d:'骨まで透けた、もっとも深くに住む魚。'},
+  {id:'xeno',       n:'ゼノフィオフォア', z:3, r:'R', v:430, shape:'worm', c1:'#d8c8a8', c2:'#f4ecd8', d:'単細胞のまま手のひら大に育つ、深海の迷宮。'},
+  {id:'goldhadal',  n:'ゴールデン・ハダルフィッシュ', z:3, r:'R', v:560, shape:'fish', c1:'#ffd166', c2:'#fff3c4', d:'黄金色に輝く、超深海の珍客。'},
+  {id:'leviathan',  n:'アビス・リヴァイアサン', z:3, r:'L', v:1600, shape:'big', c1:'#ff5c8a', c2:'#ffb8cc', d:'図鑑の最後を飾る、未確認の巨大生物。'}
+];
+
+var BYID = {};
+SPECIES.forEach(function(s){ BYID[s.id] = s; });
+
+var ZONES = [
+  {name:'陽光層',   depth:'0 – 200 m',      drain:1.00, target:9,  haz:2, top:'#0d4055', bot:'#061a28'},
+  {name:'薄明層',   depth:'200 – 1,000 m',  drain:1.35, target:10, haz:3, top:'#0a2a44', bot:'#040d18'},
+  {name:'深海層',   depth:'1,000 – 4,000 m',drain:1.75, target:11, haz:4, top:'#0b1c38', bot:'#02060f'},
+  {name:'超深海層', depth:'4,000 m –',      drain:2.20, target:12, haz:5, top:'#0e1236', bot:'#01020a'}
+];
+
+var HAZ = [
+  {kind:'hazjelly', n:'幻水クラゲ', color:'#c77dff', o2:5, hull:0},
+  {kind:'angler',   n:'アンコウ',   color:'#ff8b6b', o2:0, hull:1}
+];
+
+var UPG = [
+  {k:'o2',    name:'O₂タンク',  max:5, cost:function(l){return Math.round(80*Math.pow(1.85,l));},  eff:function(l){return '最大O₂ '+(40+14*l);}},
+  {k:'cargo', name:'標本ケース', max:5, cost:function(l){return Math.round(90*Math.pow(1.9,l));},   eff:function(l){return '積載 '+(4+2*l)+' 枠';}},
+  {k:'lamp',  name:'投光器',    max:4, cost:function(l){return Math.round(120*Math.pow(2.0,l));},  eff:function(l){return '視界 '+(3.4+0.4*l).toFixed(1)+' マス';}},
+  {k:'net',   name:'捕獲網',    max:4, cost:function(l){return Math.round(110*Math.pow(1.9,l));},  eff:function(l){return '捕獲率 +'+Math.round(l*6)+'%';}},
+  {k:'depth', name:'耐圧殻',    max:3, cost:function(l){return [200,600,1600][l];},                eff:function(l){return '深度 '+(['200','1,000','4,000','∞'][l])+' m';}}
+];
+
+/* =========================================================
+   1. STATE
+   ========================================================= */
+var KEY = 'deepcatch_v1';
+var S;
+function fresh(){
+  return {credits:0, up:{o2:0,cargo:0,lamp:0,net:0,depth:0}, dex:{}, dives:0, ended:false};
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var o = JSON.parse(raw), f = fresh();
+      f.credits = o.credits|0;
+      if(o.up) for(var k in f.up) if(typeof o.up[k]==='number') f.up[k]=o.up[k];
+      if(o.dex) f.dex = o.dex;
+      f.dives = o.dives|0; f.ended = !!o.ended;
+      return f;
+    }
+  }catch(e){}
+  return fresh();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+S = load();
+
+var dexCount   = function(){ return Object.keys(S.dex).length; };
+var zoneDone   = function(z){ return SPECIES.filter(function(s){return s.z===z;}).every(function(s){return !!S.dex[s.id];}); };
+var maxO2      = function(){ return 40 + 14*S.up.o2 + (zoneDone(0)?10:0); };
+var cargoMax   = function(){ return 4 + 2*S.up.cargo + (zoneDone(1)?2:0); };
+var visR       = function(){ return 3.4 + 0.4*S.up.lamp; };
+var netBonus   = function(){ return 0.06*S.up.net + (zoneDone(2)?0.05:0); };
+
+/* =========================================================
+   2. DOM
+   ========================================================= */
+var $ = function(s){ return document.querySelector(s); };
+var scrHome = $('#scr-home'), scrDive = $('#scr-dive'), scrResult = $('#scr-result');
+var cv = $('#cv'), ctx = cv.getContext('2d');
+var dexModal = $('#dexModal');
+
+function show(el){
+  scrHome.style.display = el===scrHome ? 'block':'none';
+  scrDive.style.display = el===scrDive ? 'block':'none';
+  scrResult.style.display = el===scrResult ? 'block':'none';
+}
+
+/* =========================================================
+   3. HOME
+   ========================================================= */
+function money(n){ return '¥ ' + n.toLocaleString('ja-JP'); }
+
+function renderHome(){
+  show(scrHome);
+  $('#wallet').textContent = money(S.credits);
+  $('#dexProg').textContent = dexCount()+'/24';
+  $('#homeLine').textContent = '潜水回数 ' + S.dives + ' ・ 図鑑完成度 ' + Math.round(dexCount()/24*100) + '%';
+
+  var zhtml = '';
+  ZONES.forEach(function(z,i){
+    var pool = SPECIES.filter(function(s){return s.z===i;});
+    var got = pool.filter(function(s){return S.dex[s.id];}).length;
+    var locked = S.up.depth < i;
+    var pips = '';
+    for(var p=0;p<6;p++) pips += '<i class="pip'+(p<got?' on':'')+'"></i>';
+    zhtml +=
+      '<div class="zone'+(locked?' locked':'')+'">'+
+        '<div class="zbody">'+
+          '<div class="zname">'+z.name+(locked?' <span style="font-family:var(--mono);font-size:9px;color:#5c7d8d;border:1px solid #24404f;border-radius:4px;padding:1px 5px">LOCKED</span>':'')+'</div>'+
+          '<div class="zmeta">'+z.depth+' ・ 消費O₂ '+z.drain.toFixed(2)+'/歩 ・ '+got+'/6</div>'+
+          '<div class="pips">'+pips+'</div>'+
+        '</div>'+
+        '<button class="go" data-act="dive" data-v="'+i+'"'+(locked?' disabled':'')+'>潜行</button>'+
+      '</div>';
+  });
+  $('#homeZones').innerHTML = zhtml;
+
+  var shtml = '';
+  UPG.forEach(function(u){
+    var l = S.up[u.k];
+    var maxed = l >= u.max;
+    var cost = maxed ? 0 : u.cost(l);
+    var can = !maxed && S.credits >= cost;
+    shtml +=
+      '<div class="shoprow">'+
+        '<div class="sbody">'+
+          '<div class="sname">'+u.name+' <span class="lv">Lv.'+l+'</span></div>'+
+          '<div class="sdesc">'+u.eff(l)+(maxed?'':' → '+u.eff(l+1))+'</div>'+
+        '</div>'+
+        (maxed
+          ? '<button class="go small" disabled style="background:#16303c;color:#5c7d8d">MAX</button>'
+          : '<button class="go small" data-act="buy" data-v="'+u.k+'"'+(can?'':' disabled')+'>'+money(cost)+'</button>')+
+      '</div>';
+  });
+  $('#homeShop').innerHTML = shtml;
+}
+
+/* =========================================================
+   4. DIVE MODEL
+   ========================================================= */
+var N = 13, TS = 40, W = N*TS;
+var D = null, raf = null, moveLock = 0;
+
+function startDive(z){
+  if(S.up.depth < z) return;
+  var o2 = maxO2();
+  D = {
+    z:z, px:6, py:6, o2:o2, maxO2:o2, hull:3, cargo:[], moves:0,
+    creatures:[], hazards:[], parts:[], active:true,
+    sonarUntil:0, flash:0, dir:{x:0,y:1}, msg:'', msgTone:'', t0:performance.now()
+  };
+  moveLock = 0;
+  for(var i=0;i<ZONES[z].target;i++) spawnSpecimen();
+  for(var j=0;j<ZONES[z].haz;j++) spawnHazard();
+
+  $('#dZone').textContent = ZONES[z].name;
+  $('#dDepth').textContent = ZONES[z].depth;
+  layoutCanvas();
+  updateHUD();
+  log('潜水開始。標本を集めたら浮上しよう。', '');
+  show(scrDive);
+  if(raf) cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(draw);
+}
+
+function layoutCanvas(){
+  var dpr = Math.min(2, window.devicePixelRatio||1);
+  cv.width = W*dpr; cv.height = W*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function occupied(x,y){
+  if(x===D.px && y===D.py) return true;
+  for(var i=0;i<D.creatures.length;i++) if(D.creatures[i].x===x&&D.creatures[i].y===y) return true;
+  for(var j=0;j<D.hazards.length;j++) if(D.hazards[j].x===x&&D.hazards[j].y===y) return true;
+  return false;
+}
+
+function spawnSpecimen(){
+  for(var t=0;t<80;t++){
+    var x = (Math.random()*N)|0, y = (Math.random()*N)|0;
+    if(occupied(x,y)) continue;
+    var pool = SPECIES.filter(function(s){return s.z===D.z;});
+    var w = pool.map(function(s){ return s.r==='C'?34 : s.r==='U'?16 : s.r==='R'?5 : 1; });
+    var tot = w.reduce(function(a,b){return a+b;},0);
+    var r = Math.random()*tot, i = 0;
+    while(i < w.length-1 && r > w[i]){ r -= w[i]; i++; }
+    D.creatures.push({x:x, y:y, sp:pool[i], ph:Math.random()*6.283});
+    return;
+  }
+}
+
+function spawnHazard(){
+  for(var t=0;t<80;t++){
+    var x = (Math.random()*N)|0, y = (Math.random()*N)|0;
+    if(occupied(x,y)) continue;
+    D.hazards.push({x:x, y:y, h:HAZ[(Math.random()*HAZ.length)|0], ph:Math.random()*6.283});
+    return;
+  }
+}
+
+/* =========================================================
+   5. ACTIONS
+   ========================================================= */
+function log(text, tone){
+  var el = $('#diveMsg');
+  el.textContent = text;
+  el.className = 'log' + (tone?(' '+tone):'');
+}
+
+function updateHUD(){
+  if(!D) return;
+  var pct = Math.max(0, D.o2/D.maxO2);
+  $('#o2fill').style.transform = 'scaleX('+pct+')';
+  $('#o2txt').textContent = 'O₂ ' + Math.ceil(D.o2) + ' / ' + D.maxO2;
+  $('#o2meter').classList.toggle('low', pct < 0.25);
+  var h = '';
+  for(var i=0;i<3;i++) h += (i<D.hull ? '◆' : '◇');
+  $('#hullTxt').textContent = h;
+  var cm = cargoMax();
+  var ce = $('#cargoTxt');
+  ce.textContent = '標本 ' + D.cargo.length + '/' + cm;
+  ce.classList.toggle('full', D.cargo.length >= cm);
+}
+
+function move(dx,dy){
+  if(!D || !D.active) return;
+  var now = performance.now();
+  if(now < moveLock) return;
+  moveLock = now + 105;
+
+  var nx = D.px + dx, ny = D.py + dy;
+  if(nx<0||ny<0||nx>=N||ny>=N) return;
+  D.px = nx; D.py = ny; D.dir = {x:dx, y:dy};
+  D.moves++;
+  D.o2 -= ZONES[D.z].drain;
+  if(D.o2 < 0) D.o2 = 0;
+
+  /* hazard contact */
+  for(var i=0;i<D.hazards.length;i++){
+    var hz = D.hazards[i];
+    if(hz.x===nx && hz.y===ny){
+      if(hz.h.hull){
+        D.hull -= hz.h.hull;
+        burst(nx, ny, '#ff8b6b', 16);
+        log(hz.h.n+'に噛まれた。船体に損傷。', 'bad');
+      } else {
+        D.o2 = Math.max(0, D.o2 - hz.h.o2);
+        burst(nx, ny, '#c77dff', 16);
+        log(hz.h.n+'の毒に触れた。O₂ −'+hz.h.o2, 'bad');
+      }
+      D.hazards.splice(i,1);
+      D.flash = 1;
+      break;
+    }
+  }
+
+  /* capture */
+  for(var c=0;c<D.creatures.length;c++){
+    var cr = D.creatures[c];
+    if(cr.x===nx && cr.y===ny){ attemptCapture(c); break; }
+  }
+
+  tickCreatures();
+
+  if(D.hull <= 0){ endDive('hull'); return; }
+  if(D.o2 <= 0){ endDive('o2'); return; }
+
+  if(D.creatures.length < ZONES[D.z].target && Math.random() < 0.22) spawnSpecimen();
+  if(D.hazards.length < ZONES[D.z].haz && Math.random() < 0.05) spawnHazard();
+
+  updateHUD();
+}
+
+function attemptCapture(idx){
+  var cr = D.creatures[idx], sp = cr.sp;
+  if(D.cargo.length >= cargoMax()){
+    log('標本ケースがいっぱいだ。浮上して入れ替えよう。', 'bad');
+    return;
+  }
+  var p = Math.min(0.95, RAR[sp.r].base + netBonus());
+  if(Math.random() < p){
+    D.cargo.push(sp);
+    D.creatures.splice(idx,1);
+    burst(cr.x, cr.y, RAR[sp.r].color, 24);
+    D.flash = 1;
+    var first = !S.dex[sp.id];
+    log((first?'初記録！ ':'')+sp.n+' を捕獲した', first?'gold':(sp.r==='L'?'gold':'good'));
+  } else {
+    D.creatures.splice(idx,1);
+    burst(cr.x, cr.y, '#5b7a8c', 10);
+    log(sp.n+'に逃げられた', 'bad');
+  }
+}
+
+function tickCreatures(){
+  for(var i=0;i<D.creatures.length;i++){
+    var c = D.creatures[i], sp = c.sp;
+    var chance = sp.r==='L'?0.62 : sp.r==='R'?0.55 : 0.38;
+    if(Math.random() > chance) continue;
+    var dist = Math.abs(c.x-D.px) + Math.abs(c.y-D.py);
+    var opts = [[1,0],[-1,0],[0,1],[0,-1]];
+    var pick = null;
+
+    if(dist <= 3 && (sp.r==='R'||sp.r==='L'||sp.shape==='fish')){
+      /* flee */
+      var best = -1;
+      for(var o=0;o<opts.length;o++){
+        var xx = c.x+opts[o][0], yy = c.y+opts[o][1];
+        if(xx<0||yy<0||xx>=N||yy>=N) continue;
+        if(occupiedByOther(xx,yy,i)) continue;
+        var d2 = Math.abs(xx-D.px)+Math.abs(yy-D.py);
+        if(d2 > best){ best = d2; pick = opts[o]; }
+      }
+    } else {
+      opts.sort(function(){ return Math.random()-0.5; });
+      for(var q=0;q<opts.length;q++){
+        var ax = c.x+opts[q][0], ay = c.y+opts[q][1];
+        if(ax<0||ay<0||ax>=N||ay>=N) continue;
+        if(occupiedByOther(ax,ay,i)) continue;
+        pick = opts[q]; break;
+      }
+    }
+    if(pick){ c.x += pick[0]; c.y += pick[1]; }
+  }
+}
+
+function occupiedByOther(x,y,skip){
+  if(x===D.px && y===D.py) return true;
+  for(var i=0;i<D.creatures.length;i++){ if(i!==skip && D.creatures[i].x===x && D.creatures[i].y===y) return true; }
+  for(var j=0;j<D.hazards.length;j++){ if(D.hazards[j].x===x && D.hazards[j].y===y) return true; }
+  return false;
+}
+
+function useSonar(){
+  if(!D || !D.active) return;
+  if(D.o2 <= 5){ log('O₂が足りない', 'bad'); return; }
+  D.o2 -= 4;
+  D.sonarUntil = performance.now() + 2400;
+  log('ソナー発信。生物の位置が浮かび上がる。', 'good');
+  updateHUD();
+}
+
+/* =========================================================
+   6. END OF DIVE
+   ========================================================= */
+function endDive(reason){
+  if(!D || !D.active) return;
+  D.active = false;
+  if(raf){ cancelAnimationFrame(raf); raf = null; }
+
+  var kept = (reason === 'hull') ? [] : D.cargo.slice();
+  var mult = (reason === 'o2') ? 0.5 : 1;
+
+  var gained = {};
+  kept.forEach(function(sp){ gained[sp.id] = (gained[sp.id]||0) + 1; });
+
+  var rows = [];
+  var total = 0;
+  Object.keys(gained).forEach(function(id){
+    var sp = BYID[id], cnt = gained[id];
+    var isNew = !S.dex[id];
+    var unit = Math.round(sp.v * mult);
+    var yen = unit*cnt + (isNew ? unit : 0);
+    total += yen;
+    rows.push({sp:sp, cnt:cnt, unit:unit, yen:yen, isNew:isNew});
+  });
+  rows.sort(function(a,b){ return b.yen - a.yen; });
+
+  S.credits += total;
+  rows.forEach(function(r){
+    S.dex[r.sp.id] = (S.dex[r.sp.id]||0) + r.cnt;
+  });
+  S.dives++;
+  save();
+
+  var titles = {
+    surface:{t:'帰還', s:'安全に浮上した。積荷はすべて水揚げされた。'},
+    o2:{t:'O₂切れ — 漂流帰還', s:'酸素が尽き、母船に曳航された。積荷は半値でしか買い取れない。'},
+    hull:{t:'船体破損 — 緊急浮上', s:'耐圧殻が破れ、積荷はすべて海に消えた。命だけが残った。'}
+  };
+  var ti = titles[reason];
+  $('#resultTitle').textContent = ti.t;
+  $('#resultSub').textContent = ti.s;
+  $('#resultTotal').textContent = money(total);
+
+  var body = '';
+  if(rows.length === 0){
+    body = '<div class="rempty">手ぶらで戻った。次はもう少し浅くてもいい。</div>';
+  } else {
+    rows.forEach(function(r){
+      body +=
+        '<div class="rrow">'+
+          '<div class="rname">'+r.sp.n+
+            ' <span style="color:var(--dim);font-family:var(--mono);font-size:11px">×'+r.cnt+'</span>'+
+            (r.isNew?' <span class="newbadge">NEW</span>':'')+
+          '</div>'+
+          '<div class="rrar" style="color:'+RAR[r.sp.r].color+'">'+RAR[r.sp.r].label+'</div>'+
+          '<div class="rval">'+money(r.yen)+'</div>'+
+        '</div>';
+    });
+  }
+
+  if(dexCount() === 24 && !S.ended){
+    S.ended = true; save();
+    body += '<div style="margin-top:16px;padding:14px;border:1px solid #6b5a24;border-radius:12px;background:#1a1505;color:var(--gold);font-size:13px;line-height:1.7">'+
+      '図鑑が完成した。二十四種、すべての深海の住人に名前を与えたことになる。<br>'+
+      '母船の甲板で、誰も見たことのない海図が広げられる。</div>';
+  }
+
+  $('#resultBody').innerHTML = body;
+  show(scrResult);
+  renderHome();
+}
+
+/* =========================================================
+   7. DEX
+   ========================================================= */
+function renderDex(){
+  var html = '';
+  ZONES.forEach(function(z,zi){
+    var pool = SPECIES.filter(function(s){return s.z===zi;});
+    var got = pool.filter(function(s){return S.dex[s.id];}).length;
+    html += '<div class="dexzone">'+z.name+' ・ '+got+'/6</div><div class="dgrid">';
+    pool.forEach(function(s){
+      var c = S.dex[s.id]|0;
+      if(c>0){
+        html += '<div class="dcard" style="border-color:'+RAR[s.r].color+'33">'+
+          '<div class="dn">'+s.n+'</div>'+
+          '<div class="dd">'+s.d+'</div>'+
+          '<div class="dc" style="color:'+RAR[s.r].color+'">'+RAR[s.r].label+' ・ 水揚げ '+c+'</div>'+
+        '</div>';
+      } else {
+        html += '<div class="dcard unk"><div class="dn">？ ？ ？</div>'+
+          '<div class="dd">まだ記録がない。</div>'+
+          '<div class="dc">'+RAR[s.r].label+'</div></div>';
+      }
+    });
+    html += '</div>';
+  });
+  $('#dexGrid').innerHTML = html;
+  $('#dexProg2').textContent = dexCount()+'/24';
+}
+function openDex(){ renderDex(); dexModal.classList.add('on'); }
+function closeDex(){ dexModal.classList.remove('on'); }
+
+/* =========================================================
+   8. RENDER (canvas)
+   ========================================================= */
+function burst(tx, ty, color, n){
+  for(var i=0;i<n;i++){
+    var a = Math.random()*6.283, sp = 20 + Math.random()*90;
+    D.parts.push({
+      x: tx*TS+TS/2, y: ty*TS+TS/2,
+      vx: Math.cos(a)*sp, vy: Math.sin(a)*sp,
+      life: 1, color: color, r: 1+Math.random()*2
+    });
+  }
+}
+
+var lastFrame = 0;
+
+function draw(ts){
+  if(!D) return;
+  var dt = Math.min(48, ts - lastFrame || 16);
+  lastFrame = ts;
+
+  var z = ZONES[D.z];
+  var g = ctx.createLinearGradient(0,0,0,W);
+  g.addColorStop(0, z.top); g.addColorStop(1, z.bot);
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,W);
+
+  /* light shafts */
+  ctx.save();
+  ctx.globalAlpha = 0.05;
+  ctx.fillStyle = '#bff4ff';
+  for(var i=0;i<5;i++){
+    var sx = ((i*151 + ts*0.008) % (W+220)) - 110;
+    ctx.beginPath();
+    ctx.moveTo(sx,0); ctx.lineTo(sx+52,0); ctx.lineTo(sx+150,W); ctx.lineTo(sx+52,W);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+
+  /* grid */
+  ctx.strokeStyle = 'rgba(120,200,230,.055)';
+  ctx.lineWidth = 1;
+  for(var n=1;n<N;n++){
+    ctx.beginPath(); ctx.moveTo(n*TS,0); ctx.lineTo(n*TS,W); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,n*TS); ctx.lineTo(W,n*TS); ctx.stroke();
+  }
+
+  /* marine snow */
+  ctx.save();
+  for(var p=0;p<40;p++){
+    var px = (p*97 + ts*0.012*(1+p%3)) % W;
+    var py = (p*173 + ts*0.02*(1+p%4)) % W;
+    ctx.globalAlpha = 0.10 + (p%5)*0.02;
+    ctx.fillStyle = '#cdefff';
+    ctx.beginPath(); ctx.arc(px, py, 0.8 + (p%3)*0.5, 0, 6.283); ctx.fill();
+  }
+  ctx.restore();
+
+  /* creatures */
+  var t = ts;
+  D.creatures.forEach(function(c){
+    drawBeing(c.sp.shape, c.sp.c1, c.sp.c2, c.x*TS+TS/2, c.y*TS+TS/2, 1, t, c.ph, c.sp.r);
+  });
+  D.hazards.forEach(function(h){
+    drawHazard(h, t);
+  });
+
+  /* player */
+  drawPlayer(t);
+
+  /* particles */
+  D.parts = D.parts.filter(function(p){ return p.life > 0; });
+  D.parts.forEach(function(p){
+    p.x += p.vx*dt/1000; p.y += p.vy*dt/1000;
+    p.vy -= 6*dt/1000;
+    p.life -= dt/900;
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  /* darkness */
+  var cxp = D.px*TS+TS/2, cyp = D.py*TS+TS/2;
+  var vr = visR()*TS;
+  var dg = ctx.createRadialGradient(cxp, cyp, vr*0.30, cxp, cyp, vr);
+  dg.addColorStop(0, 'rgba(2,6,12,0)');
+  dg.addColorStop(0.45, 'rgba(2,6,12,0.18)');
+  dg.addColorStop(0.78, 'rgba(2,6,12,0.62)');
+  dg.addColorStop(1, 'rgba(2,6,12,0.94)');
+  ctx.fillStyle = dg;
+  ctx.fillRect(0,0,W,W);
+
+  /* sonar */
+  if(ts < D.sonarUntil){
+    var prog = 1 - (D.sonarUntil - ts)/2400;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(94,231,255,'+(0.55*(1-prog))+')';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cxp, cyp, prog*W*0.8, 0, 6.283); ctx.stroke();
+    ctx.restore();
+    D.creatures.forEach(function(c){
+      var bx = c.x*TS+TS/2, by = c.y*TS+TS/2;
+      ctx.strokeStyle = 'rgba(94,231,255,.75)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(bx, by, 7, 0, 6.283); ctx.stroke();
+      ctx.fillStyle = RAR[c.sp.r].color;
+      ctx.beginPath(); ctx.arc(bx, by, 2.5, 0, 6.283); ctx.fill();
+    });
+    D.hazards.forEach(function(h){
+      var bx = h.x*TS+TS/2, by = h.y*TS+TS/2;
+      ctx.strokeStyle = 'rgba(255,110,110,.8)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(bx, by, 6, 0, 6.283); ctx.stroke();
+    });
+  }
+
+  /* flash */
+  if(D.flash > 0){
+    ctx.fillStyle = 'rgba(180,240,255,'+(D.flash*0.18)+')';
+    ctx.fillRect(0,0,W,W);
+    D.flash -= dt/240;
+    if(D.flash < 0) D.flash = 0;
+  }
+
+  if(D.active) raf = requestAnimationFrame(draw);
+}
+
+function drawPlayer(t){
+  var x = D.px*TS+TS/2, y = D.py*TS+TS/2;
+  ctx.save();
+  ctx.translate(x,y);
+
+  /* light cone */
+  var ang = Math.atan2(D.dir.y, D.dir.x);
+  ctx.save();
+  ctx.rotate(ang);
+  var lg = ctx.createLinearGradient(0,0,TS*2.6,0);
+  lg.addColorStop(0,'rgba(150,240,255,.22)');
+  lg.addColorStop(1,'rgba(150,240,255,0)');
+  ctx.fillStyle = lg;
+  ctx.beginPath();
+  ctx.moveTo(6,0); ctx.lineTo(TS*2.6,-TS*0.75); ctx.lineTo(TS*2.6,TS*0.75);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  /* glow */
+  var gg = ctx.createRadialGradient(0,0,0,0,0,26);
+  gg.addColorStop(0,'rgba(94,231,255,.35)');
+  gg.addColorStop(1,'rgba(94,231,255,0)');
+  ctx.fillStyle = gg;
+  ctx.beginPath(); ctx.arc(0,0,26,0,6.283); ctx.fill();
+
+  /* hull */
+  ctx.fillStyle = '#0e2634';
+  ctx.strokeStyle = '#5ee7ff';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.ellipse(0,0,11,8,0,0,6.283); ctx.fill(); ctx.stroke();
+  /* dome */
+  ctx.fillStyle = 'rgba(180,245,255,.55)';
+  ctx.beginPath(); ctx.arc(-2,-1,4,0,6.283); ctx.fill();
+  /* thruster blink */
+  var b = 0.4 + 0.6*Math.abs(Math.sin(t/260));
+  ctx.fillStyle = 'rgba(94,231,255,'+b+')';
+  ctx.beginPath(); ctx.arc(9,0,2.4,0,6.283); ctx.fill();
+  ctx.restore();
+}
+
+function drawHazard(h, t){
+  var x = h.x*TS+TS/2, y = h.y*TS+TS/2;
+  ctx.save(); ctx.translate(x,y);
+  if(h.h.kind === 'angler'){
+    ctx.fillStyle = '#2a1a26';
+    ctx.strokeStyle = '#ff8b6b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(0,0,12,9,0,0,6.283); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-12,0); ctx.lineTo(-18,-5); ctx.lineTo(-18,5); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(2,-8);
+    ctx.quadraticCurveTo(10,-18, 14,-8); ctx.stroke();
+    var gl = 0.6 + 0.4*Math.sin(t/220 + h.ph);
+    ctx.fillStyle = 'rgba(255,220,120,'+gl+')';
+    ctx.beginPath(); ctx.arc(14,-8,2.8,0,6.283); ctx.fill();
+    ctx.fillStyle = '#ff6b6b';
+    ctx.beginPath(); ctx.arc(-4,-2,1.8,0,6.283); ctx.fill();
+  } else {
+    var g2 = ctx.createRadialGradient(0,0,0,0,0,18);
+    g2.addColorStop(0,'rgba(199,125,255,.35)');
+    g2.addColorStop(1,'rgba(199,125,255,0)');
+    ctx.fillStyle = g2;
+    ctx.beginPath(); ctx.arc(0,0,18,0,6.283); ctx.fill();
+    ctx.fillStyle = 'rgba(199,125,255,.85)';
+    ctx.beginPath(); ctx.ellipse(0,-2,9,7,0,Math.PI,0); ctx.fill();
+    ctx.strokeStyle = 'rgba(199,125,255,.6)';
+    ctx.lineWidth = 1.1;
+    for(var i=-1;i<=1;i++){
+      ctx.beginPath(); ctx.moveTo(i*4,-1);
+      ctx.quadraticCurveTo(i*4+Math.sin(t/280+i)*4, 8, i*4+Math.sin(t/280+i)*6, 14);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawBeing(shape, c1, c2, x, y, s, t, ph, rarity){
+  ctx.save();
+  ctx.translate(x,y);
+
+  if(rarity === 'L' || rarity === 'R'){
+    var g = ctx.createRadialGradient(0,0,0,0,0,20*s);
+    g.addColorStop(0, c1+'55');
+    g.addColorStop(1, c1+'00');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0,0,20*s,0,6.283); ctx.fill();
+  }
+
+  ctx.rotate(Math.sin(t/500 + ph)*0.10);
+  ctx.lineWidth = 1.4;
+
+  switch(shape){
+    case 'jelly': {
+      var r = 9*s;
+      ctx.fillStyle = c1; ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.ellipse(0,0,r,r*0.82,0,Math.PI,0); ctx.fill();
+      ctx.strokeStyle = c2; ctx.globalAlpha = 0.5;
+      for(var i=-2;i<=2;i++){
+        ctx.beginPath();
+        ctx.moveTo(i*r*0.36,0);
+        ctx.quadraticCurveTo(i*r*0.36 + Math.sin(t/300+i+ph)*4, r*0.9, i*r*0.36 + Math.sin(t/300+i+ph)*6, r*1.5);
+        ctx.stroke();
+      }
+      break;
+    }
+    case 'fish': {
+      ctx.fillStyle = c1;
+      ctx.beginPath(); ctx.ellipse(0,0,11*s,7*s,0,0,6.283); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-10*s,0); ctx.lineTo(-17*s,-6*s); ctx.lineTo(-17*s,6*s); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = c2;
+      ctx.beginPath(); ctx.ellipse(3*s,-1*s,5*s,3*s,0,0,6.283); ctx.fill();
+      ctx.fillStyle = '#06121a';
+      ctx.beginPath(); ctx.arc(6*s,-2*s,1.6*s,0,6.283); ctx.fill();
+      break;
+    }
+    case 'shark': {
+      ctx.fillStyle = c1;
+      ctx.beginPath(); ctx.ellipse(0,0,14*s,6*s,0,0,6.283); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-13*s,0); ctx.lineTo(-21*s,-7*s); ctx.lineTo(-21*s,4*s); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-1,-5*s); ctx.lineTo(4,-13*s); ctx.lineTo(6,-4*s); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#06121a';
+      ctx.beginPath(); ctx.arc(7*s,-2*s,1.5*s,0,6.283); ctx.fill();
+      break;
+    }
+    case 'squid': {
+      ctx.fillStyle = c1;
+      ctx.beginPath(); ctx.ellipse(0,0,7*s,12*s,0,0,6.283); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-7*s,-6*s); ctx.lineTo(-13*s,-3*s); ctx.lineTo(-7*s,0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(7*s,-6*s); ctx.lineTo(13*s,-3*s); ctx.lineTo(7*s,0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = c2; ctx.globalAlpha = 0.8;
+      for(var a=-1.5;a<=1.5;a+=1){
+        ctx.beginPath(); ctx.moveTo(a*3*s, 10*s);
+        ctx.quadraticCurveTo(a*4*s + Math.sin(t/260+a)*4, 16*s, a*5*s + Math.sin(t/240+a)*6, 21*s);
+        ctx.stroke();
+      }
+      break;
+    }
+    case 'crab': {
+      ctx.fillStyle = c1;
+      ctx.beginPath(); ctx.ellipse(0,0,10*s,7*s,0,0,6.283); ctx.fill();
+      ctx.strokeStyle = c1; ctx.lineWidth = 1.8;
+      for(var l=-1;l<=1;l+=2){
+        ctx.beginPath(); ctx.moveTo(l*8*s,0); ctx.lineTo(l*14*s,-6*s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(l*7*s,3*s); ctx.lineTo(l*13*s,8*s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(l*9*s,-3*s); ctx.lineTo(l*15*s,-1*s); ctx.stroke();
+      }
+      ctx.fillStyle = '#06121a';
+      ctx.beginPath(); ctx.arc(-3*s,-3*s,1.4*s,0,6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(3*s,-3*s,1.4*s,0,6.283); ctx.fill();
+      break;
+    }
+    case 'worm': {
+      ctx.fillStyle = c1;
+      for(var w=0;w<4;w++){
+        var rr = (7-w*1.4)*s;
+        ctx.globalAlpha = 0.9 - w*0.15;
+        ctx.beginPath();
+        ctx.arc(w*6*s - 6*s, Math.sin(t/400 + w + ph)*3, rr, 0, 6.283);
+        ctx.fill();
+      }
+      break;
+    }
+    case 'turtle': {
+      ctx.fillStyle = c1;
+      ctx.beginPath(); ctx.ellipse(0,0,11*s,9*s,0,0,6.283); ctx.fill();
+      ctx.fillStyle = c2; ctx.globalAlpha = 0.5;
+      ctx.beginPath(); ctx.ellipse(0,0,7*s,5*s,0,0,6.283); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = c1;
+      ctx.beginPath(); ctx.arc(11*s,0,4*s,0,6.283); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-2,-8*s,5*s,2.4*s,-0.5,0,6.283); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-2, 8*s,5*s,2.4*s, 0.5,0,6.283); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-11*s,0,3.4*s,2.4*s,0,0,6.283); ctx.fill();
+      ctx.fillStyle = '#06121a';
+      ctx.beginPath(); ctx.arc(13*s,-1.2*s,1.1*s,0,6.283); ctx.fill();
+      break;
+    }
+    case 'big': {
+      ctx.fillStyle = c1;
+      ctx.beginPath(); ctx.ellipse(0,0,16*s,10*s,0,0,6.283); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-14*s,0); ctx.lineTo(-25*s,-11*s); ctx.lineTo(-25*s,11*s); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0,10*s,10*s,4*s,0,0,6.283); ctx.fill();
+      ctx.fillStyle = c2; ctx.globalAlpha = 0.55;
+      ctx.beginPath(); ctx.ellipse(4*s,-2*s,8*s,4*s,0,0,6.283); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#06121a';
+      ctx.beginPath(); ctx.arc(9*s,-3*s,2*s,0,6.283); ctx.fill();
+      /* photophores */
+      for(var pho=0; pho<4; pho++){
+        ctx.fillStyle = 'rgba(255,255,255,'+(0.35+0.35*Math.sin(t/300+pho))+')';
+        ctx.beginPath(); ctx.arc(-10*s + pho*5*s, 6*s, 1.3, 0, 6.283); ctx.fill();
+      }
+      break;
+    }
+    default: {
+      ctx.fillStyle = c1;
+      ctx.beginPath(); ctx.arc(0,0,9*s,0,6.283); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/* =========================================================
+   9. EVENTS
+   ========================================================= */
+document.addEventListener('click', function(e){
+  var el = e.target.closest('[data-act]');
+  if(!el) return;
+  var act = el.getAttribute('data-act'), v = el.getAttribute('data-v');
+
+  if(act === 'dive'){
+    startDive(parseInt(v,10));
+  } else if(act === 'buy'){
+    buyUpgrade(v);
+  } else if(act === 'dex'){
+    openDex();
+  } else if(act === 'dexclose'){
+    closeDex();
+  } else if(act === 'home'){
+    renderHome();
+  } else if(act === 'surface'){
+    endDive('surface');
+  } else if(act === 'sonar'){
+    useSonar();
+  } else if(act === 'mv'){
+    var p = v.split(',');
+    move(parseInt(p[0],10), parseInt(p[1],10));
+  } else if(act === 'reset'){
+    if(confirm('図鑑と資金の記録をすべて消します。よろしいですか？')){
+      S = fresh(); save(); renderHome();
+    }
+  }
+});
+
+function buyUpgrade(k){
+  var u = null;
+  UPG.forEach(function(x){ if(x.k===k) u = x; });
+  if(!u) return;
+  var l = S.up[k];
+  if(l >= u.max) return;
+  var cost = u.cost(l);
+  if(S.credits < cost) return;
+  S.credits -= cost;
+  S.up[k] = l+1;
+  save();
+  renderHome();
+}
+
+window.addEventListener('keydown', function(e){
+  if(scrDive.style.display !== 'block') return;
+  var k = e.key;
+  if(k==='ArrowUp' || k==='w' || k==='W'){ e.preventDefault(); move(0,-1); }
+  else if(k==='ArrowDown' || k==='s' || k==='S'){ e.preventDefault(); move(0,1); }
+  else if(k==='ArrowLeft' || k==='a' || k==='A'){ e.preventDefault(); move(-1,0); }
+  else if(k==='ArrowRight' || k==='d' || k==='D'){ e.preventDefault(); move(1,0); }
+  else if(k===' '){ e.preventDefault(); endDive('surface'); }
+  else if(k==='q' || k==='Q'){ e.preventDefault(); useSonar(); }
+});
+
+cv.addEventListener('pointerdown', function(e){
+  if(!D || !D.active) return;
+  e.preventDefault();
+  var r = cv.getBoundingClientRect();
+  var x = (e.clientX - r.left) / r.width * W;
+  var y = (e.clientY - r.top) / r.height * W;
+  var tx = Math.floor(x/TS), ty = Math.floor(y/TS);
+  var dx = tx - D.px, dy = ty - D.py;
+  if(!dx && !dy) return;
+  if(Math.abs(dx) >= Math.abs(dy)) move(Math.sign(dx), 0);
+  else move(0, Math.sign(dy));
+});
+
+window.addEventListener('resize', function(){
+  if(D && D.active) layoutCanvas();
+});
+
+/* boot */
+renderHome();
+show(scrHome);
+window.__ready = true;
+})();
+</script>
+</body>
+</html>
